@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finanzas del Hogar</title>
+<style>
+  :root {
+    --bg: #0f1117; --bg2: #171b26; --bg3: #1e2333; --bg4: #252b3b;
+    --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14);
+    --text: #e8eaf0; --text2: #8b90a0; --text3: #555d72;
+    --green: #2dd4a0; --green-bg: rgba(45,212,160,0.1); --green-border: rgba(45,212,160,0.25);
+    --red: #f27a7a; --red-bg: rgba(242,122,122,0.1); --red-border: rgba(242,122,122,0.25);
+    --blue: #5b9cf6; --blue-bg: rgba(91,156,246,0.1); --blue-border: rgba(91,156,246,0.25);
+    --amber: #f5b942; --amber-bg: rgba(245,185,66,0.1); --amber-border: rgba(245,185,66,0.25);
+    --purple: #a78bfa; --purple-bg: rgba(167,139,250,0.1);
+    --sidebar-w: 220px; --radius: 10px; --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: -apple-system,'Segoe UI',system-ui,sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 0%, #1a2540 0%, var(--bg) 70%);
+  }
+  .login-box {
+    background: var(--bg2); border: 1px solid var(--border2); border-radius: 16px;
+    padding: 40px 36px; width: 360px; text-align: center;
+  }
+  .login-logo { font-size: 36px; margin-bottom: 12px; }
+  .login-box h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .login-box p  { font-size: 13px; color: var(--text3); margin-bottom: 28px; }
+  .login-field { text-align: left; margin-bottom: 14px; }
+  .login-field label { display: block; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .login-field input { width: 100%; padding: 10px 14px; border: 1px solid var(--border2); border-radius: var(--radius-sm); background: var(--bg3); color: var(--text); font-size: 14px; font-family: inherit; transition: border-color 0.15s; }
+  .login-field input:focus { outline: none; border-color: var(--blue); }
+  .login-btn { width: 100%; padding: 11px; border: none; border-radius: var(--radius-sm); background: var(--green); color: #0a1a14; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 6px; transition: opacity 0.15s; font-family: inherit; }
+  .login-btn:hover { opacity: 0.88; }
+  .login-error { color: var(--red); font-size: 12px; margin-top: 10px; min-height: 18px; }
+
+  /* ── APP SHELL ── */
+  #app-shell { display: none; height: 100vh; overflow: hidden; }
+  .shell-inner { display: flex; height: 100%; }
+
+  /* SIDEBAR */
+  .sidebar { width: var(--sidebar-w); min-width: var(--sidebar-w); background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; height: 100vh; padding: 20px 12px; }
+  .logo { padding: 4px 8px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .logo h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.3px; }
+  .logo p  { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .nav-section { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; padding: 0 8px; margin-bottom: 6px; }
+  .nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text2); font-size: 13px; font-weight: 500; transition: all 0.15s; margin-bottom: 2px; }
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active { background: var(--bg4); color: var(--text); }
+  .nav-item .nav-icon { width: 18px; text-align: center; font-size: 15px; }
+  .nav-sep { height: 1px; background: var(--border); margin: 12px 0; }
+  .sidebar-footer { margin-top: auto; padding: 12px 8px 0; border-top: 1px solid var(--border); }
+  .rate-display { font-size: 11px; color: var(--text3); }
+  .rate-display strong { color: var(--amber); }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  .topbar { padding: 16px 28px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--bg2); flex-shrink: 0; }
+  .topbar h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .user-chip { display: flex; align-items: center; gap: 7px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 20px; padding: 5px 12px 5px 8px; font-size: 12px; font-weight: 500; }
+  .user-avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--blue-bg); border: 1px solid var(--blue-border); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--blue); }
+  .content { flex: 1; overflow-y: auto; padding: 24px 28px; }
+
+  /* BOTONES */
+  .btn { padding: 8px 16px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; font-family: inherit; font-weight: 500; transition: all 0.15s; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); }
+  .btn:hover { background: var(--bg4); }
+  .btn-primary { background: var(--green); color: #0a1a14; border-color: var(--green); }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-danger { color: var(--red); border-color: var(--red-border); background: transparent; }
+  .btn-danger:hover { background: var(--red-bg); }
+  .btn-logout { color: var(--text2); border-color: var(--border); background: transparent; font-size: 12px; padding: 6px 12px; }
+  .btn-logout:hover { color: var(--red); border-color: var(--red-border); background: var(--red-bg); }
+  .btn-icon { width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; transition: all 0.15s; }
+  .btn-icon:hover { background: var(--bg4); color: var(--text); }
+
+  /* MÉTRICAS */
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .metric-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+  .metric-card .m-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .metric-card .m-value { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; line-height: 1; }
+  .metric-card .m-sub { font-size: 11px; color: var(--text3); margin-top: 5px; }
+  .metric-card.green { border-color: var(--green-border); } .metric-card.green .m-value { color: var(--green); }
+  .metric-card.red   { border-color: var(--red-border);   } .metric-card.red   .m-value { color: var(--red);   }
+  .metric-card.blue  { border-color: var(--blue-border);  } .metric-card.blue  .m-value { color: var(--blue);  }
+  .metric-card.amber { border-color: var(--amber-border); } .metric-card.amber .m-value { color: var(--amber); }
+
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 16px; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .card-title { font-size: 13px; font-weight: 600; }
+  .card-sub   { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* FORMS */
+  .form-grid   { display: grid; gap: 14px; }
+  .form-grid-2 { grid-template-columns: 1fr 1fr; }
+  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .form-group  { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.span2 { grid-column: span 2; }
+  .form-group.span4 { grid-column: 1/-1; }
+  .form-group label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .form-group input, .form-group select {
+    padding: 9px 12px; border: 1px solid var(--border2); border-radius: var(--radius-sm);
+    background: var(--bg3); color: var(--text); font-size: 13px; font-family: inherit; transition: border-color 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus { outline: none; border-color: rgba(91,156,246,0.5); }
+  .form-group select option { background: var(--bg3); }
+  .form-row { display: flex; gap: 12px; align-items: flex-end; margin-top: 14px; }
+
+  /* TOGGLE TIPO */
+  .type-toggle { display: flex; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 3px; gap: 2px; margin-bottom: 20px; }
+  .type-toggle button { flex: 1; padding: 8px 14px; border: none; border-radius: 4px; background: transparent; color: var(--text2); cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.15s; font-family: inherit; }
+  .type-toggle button.active-expense { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .type-toggle button.active-income  { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .type-toggle button:hover:not(.active-expense):not(.active-income) { color: var(--text); background: var(--bg4); }
+
+  /* TOGGLE PAGO */
+  .pay-toggle { display: flex; gap: 6px; }
+  .pay-toggle button { padding: 7px 14px; border: 1px solid var(--border2); border-radius: var(--radius-sm); background: transparent; color: var(--text2); cursor: pointer; font-size: 12px; font-weight: 500; font-family: inherit; transition: all 0.15s; }
+  .pay-toggle button.active { border-color: var(--blue-border); background: var(--blue-bg); color: var(--blue); }
+
+  /* TRANSACCIONES */
+  .tx-item { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+  .tx-item:last-child { border-bottom: none; }
+  .tx-item:hover { background: rgba(255,255,255,0.02); margin: 0 -8px; padding: 11px 8px; border-radius: var(--radius-sm); }
+  .tx-avatar { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .tx-avatar.income  { background: var(--green-bg); }
+  .tx-avatar.expense { background: var(--red-bg); }
+  .tx-details { flex: 1; min-width: 0; }
+  .tx-desc { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-meta { font-size: 11px; color: var(--text3); margin-top: 3px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .tx-right { text-align: right; flex-shrink: 0; }
+  .tx-amount { font-size: 14px; font-weight: 600; }
+  .tx-amount.income  { color: var(--green); }
+  .tx-amount.expense { color: var(--red); }
+  .tx-amount-2 { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .tx-delete { width: 28px; height: 28px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--text3); cursor: pointer; font-size: 14px; transition: all 0.15s; flex-shrink: 0; }
+  .tx-delete:hover { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+
+  /* BADGES */
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; letter-spacing: 0.03em; }
+  .badge-yo   { background: var(--blue-bg);  color: var(--blue);  border: 1px solid var(--blue-border);  }
+  .badge-juli { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge-comp { background: var(--bg4);      color: var(--text2); border: 1px solid var(--border);       }
+  .badge-ars  { background: var(--bg4);      color: var(--text2); border: 1px solid var(--border);  font-size: 9px; }
+  .badge-usd  { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); font-size: 9px; }
+  .badge-credit { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+
+  /* BARRAS CATEGORÍA */
+  .cat-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+  .cat-label { font-size: 12px; width: 130px; flex-shrink: 0; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-track { flex: 1; height: 5px; background: var(--bg4); border-radius: 3px; overflow: hidden; }
+  .cat-fill  { height: 100%; border-radius: 3px; background: var(--red); transition: width 0.4s ease; }
+  .cat-val   { font-size: 12px; font-weight: 600; width: 90px; text-align: right; flex-shrink: 0; color: var(--text); }
+
+  /* CAJAS */
+  .cajas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .caja-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; position: relative; cursor: pointer; transition: border-color 0.15s; }
+  .caja-card:hover   { border-color: var(--border2); }
+  .caja-card.selected { border-color: var(--blue-border); background: var(--blue-bg); }
+  .caja-name    { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .caja-balance { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .caja-balance.ars { color: var(--amber); }
+  .caja-balance.usd { color: var(--green); }
+  .caja-equiv   { font-size: 11px; color: var(--text3); }
+  .caja-delete  { position: absolute; top: 10px; right: 10px; }
+  .caja-add-btn { background: transparent; border: 1px dashed var(--border2); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; color: var(--text3); gap: 6px; transition: all 0.15s; min-height: 110px; }
+  .caja-add-btn:hover { border-color: var(--border2); color: var(--text2); background: var(--bg3); }
+  .caja-add-btn .plus { font-size: 24px; }
+
+  /* RESUMEN POR PERSONA */
+  .person-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .person-sum-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+  .person-sum-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+  .person-sum-row { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .person-sum-row:last-child { border-bottom: none; }
+  .person-sum-row .key { color: var(--text2); }
+  .person-sum-row .val { font-weight: 600; }
+
+  /* FILTROS */
+  .filters { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filters select { padding: 6px 10px; border: 1px solid var(--border2); border-radius: var(--radius-sm); background: var(--bg3); color: var(--text); font-size: 12px; font-family: inherit; }
+
+  .credit-info { background: var(--purple-bg); border: 1px solid rgba(167,139,250,0.25); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 12px; color: var(--purple); margin-top: 4px; }
+
+  /* MISCELÁNEO */
+  .divider { height: 1px; background: var(--border); margin: 18px 0; }
+  .inline-flex { display: flex; align-items: center; gap: 8px; }
+  .layout-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .empty-state { text-align: center; padding: 3rem 2rem; color: var(--text3); }
+  .empty-state .empty-icon { font-size: 36px; margin-bottom: 12px; }
+  .empty-state p { font-size: 13px; }
+  .tag { display: inline-flex; padding: 1px 7px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+  .tag-efectivo { background: var(--bg4); color: var(--text2); }
+  .tag-debito   { background: var(--blue-bg); color: var(--blue); }
+  .tag-credito  { background: var(--purple-bg); color: var(--purple); }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green); padding: 12px 18px; border-radius: var(--radius); font-size: 13px; font-weight: 500; z-index: 200; opacity: 0; transform: translateY(8px); transition: all 0.25s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.error { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+
+  /* LOADING */
+  .loading { display: flex; align-items: center; justify-content: center; height: 100vh; font-size: 13px; color: var(--text3); gap: 10px; }
+
+  ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<!-- PANTALLA DE CARGA -->
+<div class="loading" id="loading-screen">
+  <span style="font-size:20px">💰</span> Cargando…
+</div>
+
+<!-- PANTALLA DE LOGIN -->
+<div id="login-screen" style="display:none">
+  <div class="login-box">
+    <div class="login-logo">💰</div>
+    <h1>Finanzas del Hogar</h1>
+    <p>Iniciá sesión para continuar</p>
+    <div class="login-field">
+      <label>Usuario</label>
+      <input type="text" id="login-user" placeholder="diego o julieta" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('login-pass').focus()">
+    </div>
+    <div class="login-field">
+      <label>Contraseña</label>
+      <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Ingresar</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- APP PRINCIPAL -->
+<div id="app-shell">
+  <div class="shell-inner">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="logo">
+        <h1>💰 Finanzas</h1>
+        <p>del hogar</p>
+      </div>
+      <div class="nav-section">Principal</div>
+      <div class="nav-item active" onclick="goTo('resumen')"  id="nav-resumen"><span class="nav-icon">📊</span> Resumen</div>
+      <div class="nav-item"        onclick="goTo('agregar')"  id="nav-agregar"><span class="nav-icon">➕</span> Agregar movimiento</div>
+      <div class="nav-item"        onclick="goTo('historial')" id="nav-historial"><span class="nav-icon">📋</span> Historial</div>
+      <div class="nav-sep"></div>
+      <div class="nav-section">Ahorros</div>
+      <div class="nav-item"        onclick="goTo('cajas')"    id="nav-cajas"><span class="nav-icon">🏦</span> Cajas de ahorro</div>
+      <div class="nav-sep"></div>
+      <div class="nav-section">Config</div>
+      <div class="nav-item"        onclick="goTo('config')"   id="nav-config"><span class="nav-icon">⚙️</span> Configuración</div>
+      <div class="sidebar-footer">
+        <div class="rate-display">USD: <strong id="sidebar-rate">—</strong></div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="topbar">
+        <h2 id="page-title">Resumen</h2>
+        <div class="topbar-right">
+          <div class="user-chip">
+            <div class="user-avatar" id="user-avatar">?</div>
+            <span id="user-display">—</span>
+          </div>
+          <button class="btn btn-logout" onclick="doLogout()">Salir</button>
+        </div>
+      </div>
+      <div class="content" id="content"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── CONSTANTES ───────────────────────────────────────────────────────────────
+const CATS_EXPENSE = ['Mercadería','Transporte','Ocio','Servicios digitales','Salud','Educación','Ropa','Restaurantes','Hogar','Servicios básicos','Otros'];
+const CATS_INCOME  = ['Sueldo','Freelance','Bono','Transferencia','Otros'];
+const CAT_ICONS = {
+  'Mercadería':'🛒','Transporte':'🚌','Ocio':'🎮','Servicios digitales':'💻','Salud':'💊',
+  'Educación':'📚','Ropa':'👕','Restaurantes':'🍽️','Hogar':'🏠','Servicios básicos':'💡',
+  'Otros':'📦','Sueldo':'💼','Freelance':'💡','Bono':'🎁','Transferencia':'↔️'
+};
+
+// ─── ESTADO ───────────────────────────────────────────────────────────────────
+let state = { transactions: [], cajas: [], config: { usdRate: 1200 } };
+let currentUser = null;
+let saveTimeout = null;
+
+// ─── API ──────────────────────────────────────────────────────────────────────
+async function apiFetch(url, opts = {}) {
+  const res = await fetch(url, {
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  return res.json();
+}
+
+async function loadData() {
+  const data = await apiFetch('/api/data');
+  if (data.error) return;
+  state = { ...state, ...data };
+}
+
+function saveData() {
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(async () => {
+    try { await apiFetch('/api/data', { method: 'POST', body: state }); }
+    catch(e) { toast('Error al guardar', true); }
+  }, 400);
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const username = document.getElementById('login-user').value.trim();
+  const password = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-error');
+  errEl.textContent = '';
+  if (!username || !password) { errEl.textContent = 'Completá usuario y contraseña'; return; }
+  try {
+    const res = await apiFetch('/api/login', { method: 'POST', body: { username, password } });
+    if (res.ok) {
+      currentUser = res;
+      await loadData();
+      showApp();
+    } else {
+      errEl.textContent = res.error || 'Error de autenticación';
+    }
+  } catch(e) { errEl.textContent = 'Error de conexión'; }
+}
+
+async function doLogout() {
+  await apiFetch('/api/logout', { method: 'POST' });
+  currentUser = null;
+  document.getElementById('app-shell').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-error').textContent = '';
+}
+
+function showApp() {
+  document.getElementById('login-screen').style.display  = 'none';
+  document.getElementById('app-shell').style.display = 'block';
+  document.getElementById('user-display').textContent = currentUser.display || currentUser.user;
+  const initials = (currentUser.display || currentUser.user).charAt(0).toUpperCase();
+  document.getElementById('user-avatar').textContent = initials;
+  document.getElementById('sidebar-rate').textContent = '$' + state.config.usdRate.toLocaleString('es-AR');
+  goTo('resumen');
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+const fmtARS     = n  => '$' + Math.round(n).toLocaleString('es-AR');
+const fmtUSD     = n  => 'U$D ' + (Math.round(n * 100)/100).toLocaleString('es-AR', {minimumFractionDigits:2});
+const fmtCur     = (a,c) => c === 'USD' ? fmtUSD(a) : fmtARS(a);
+const toARS      = (a,c) => c === 'USD' ? a * state.config.usdRate : a;
+const toUSD      = (a,c) => c === 'ARS' ? a / state.config.usdRate : a;
+const today      = ()    => new Date().toISOString().split('T')[0];
+
+function toast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className   = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => el.className = 'toast', 2500);
+}
+
+function goTo(tab) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('nav-' + tab)?.classList.add('active');
+  const titles = { resumen:'Resumen general', agregar:'Agregar movimiento', historial:'Historial', cajas:'Cajas de ahorro', config:'Configuración' };
+  document.getElementById('page-title').textContent = titles[tab] || tab;
+  ({ resumen: renderResumen, agregar: renderAgregar, historial: renderHistorial, cajas: renderCajas, config: renderConfig }[tab] || (() => {}))();
+}
+
+// ─── RESUMEN ──────────────────────────────────────────────────────────────────
+function renderResumen() {
+  const inc = state.transactions.filter(t => t.type === 'income');
+  const exp = state.transactions.filter(t => t.type === 'expense');
+  const totalInc  = inc.reduce((s,t) => s + toARS(t.amount, t.currency), 0);
+  const totalExp  = exp.reduce((s,t) => s + toARS(t.monthlyAmount, t.currency), 0);
+  const totalCred = exp.filter(t=>t.paymentMethod==='credito').reduce((s,t) => s + toARS(t.monthlyAmount,t.currency), 0);
+  const savings   = totalInc - totalExp;
+
+  const yoInc  = inc.filter(t=>t.person==='yo').reduce((s,t)=>s+toARS(t.amount,t.currency),0);
+  const yoExp  = exp.filter(t=>t.person==='yo').reduce((s,t)=>s+toARS(t.monthlyAmount,t.currency),0);
+  const jlInc  = inc.filter(t=>t.person==='julieta').reduce((s,t)=>s+toARS(t.amount,t.currency),0);
+  const jlExp  = exp.filter(t=>t.person==='julieta').reduce((s,t)=>s+toARS(t.monthlyAmount,t.currency),0);
+  const coExp  = exp.filter(t=>t.person==='compartido').reduce((s,t)=>s+toARS(t.monthlyAmount,t.currency),0);
+
+  const catTotals = {};
+  exp.forEach(t => { catTotals[t.category] = (catTotals[t.category]||0) + toARS(t.monthlyAmount,t.currency); });
+  const sortedCats = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);
+  const maxCat = Math.max(...Object.values(catTotals), 1);
+
+  const totalCajasARS = state.cajas.reduce((s,c)=>s+toARS(c.balance,c.currency),0);
+  const totalCajasUSD = state.cajas.reduce((s,c)=>s+toUSD(c.balance,c.currency),0);
+
+  document.getElementById('content').innerHTML = `
+    <div class="metrics-grid">
+      <div class="metric-card green"><div class="m-label">Ingresos totales</div><div class="m-value">${fmtARS(totalInc)}</div><div class="m-sub">${fmtUSD(toUSD(totalInc,'ARS'))}</div></div>
+      <div class="metric-card red">  <div class="m-label">Gastos totales</div>  <div class="m-value">${fmtARS(totalExp)}</div><div class="m-sub">${fmtUSD(toUSD(totalExp,'ARS'))}</div></div>
+      <div class="metric-card ${savings>=0?'green':'red'}"><div class="m-label">Balance / Ahorro</div><div class="m-value">${fmtARS(savings)}</div><div class="m-sub">${fmtUSD(toUSD(savings,'ARS'))}</div></div>
+      <div class="metric-card amber"><div class="m-label">Cuotas crédito</div><div class="m-value">${fmtARS(totalCred)}</div><div class="m-sub">este mes</div></div>
+    </div>
+    <div class="layout-2col">
+      <div>
+        <div class="person-summary-grid">
+          <div class="person-sum-card">
+            <div class="person-sum-title"><span class="badge badge-yo">Diego</span></div>
+            <div class="person-sum-row"><span class="key">Ingresos</span><span class="val" style="color:var(--green)">${fmtARS(yoInc)}</span></div>
+            <div class="person-sum-row"><span class="key">Gastos</span><span class="val" style="color:var(--red)">${fmtARS(yoExp)}</span></div>
+            <div class="person-sum-row"><span class="key">Balance</span><span class="val" style="color:${yoInc-yoExp>=0?'var(--green)':'var(--red)'}">${fmtARS(yoInc-yoExp)}</span></div>
+          </div>
+          <div class="person-sum-card">
+            <div class="person-sum-title"><span class="badge badge-juli">Julieta</span></div>
+            <div class="person-sum-row"><span class="key">Ingresos</span><span class="val" style="color:var(--green)">${fmtARS(jlInc)}</span></div>
+            <div class="person-sum-row"><span class="key">Gastos</span><span class="val" style="color:var(--red)">${fmtARS(jlExp)}</span></div>
+            <div class="person-sum-row"><span class="key">Balance</span><span class="val" style="color:${jlInc-jlExp>=0?'var(--green)':'var(--red)'}">${fmtARS(jlInc-jlExp)}</span></div>
+          </div>
+        </div>
+        ${coExp>0?`<div style="text-align:center;font-size:12px;color:var(--text3);margin-top:-4px;margin-bottom:14px;">Gastos compartidos: <strong style="color:var(--text)">${fmtARS(coExp)}</strong></div>`:''}
+        <div class="card">
+          <div class="card-header"><div class="card-title">Ahorros en cajas</div></div>
+          ${state.cajas.length===0
+            ? `<div style="color:var(--text3);font-size:12px;text-align:center;padding:1rem">Sin cajas creadas</div>`
+            : state.cajas.map(c=>`
+                <div class="person-sum-row">
+                  <span class="key">${c.name}</span>
+                  <span class="val" style="color:${c.currency==='USD'?'var(--green)':'var(--amber)'}">${fmtCur(c.balance,c.currency)}</span>
+                </div>`).join('')
+          }
+          ${state.cajas.length>0?`
+            <div class="divider"></div>
+            <div class="person-sum-row"><span class="key">Total equiv.</span><span class="val" style="color:var(--amber)">${fmtARS(totalCajasARS)}</span></div>
+            <div class="person-sum-row"><span class="key"></span><span class="val" style="color:var(--green)">${fmtUSD(totalCajasUSD)}</span></div>
+          `:''}
+        </div>
+      </div>
+      <div>
+        ${sortedCats.length>0?`
+          <div class="card">
+            <div class="card-header"><div class="card-title">Gastos por categoría</div><div class="card-sub">en ARS</div></div>
+            ${sortedCats.map(([cat,amt])=>`
+              <div class="cat-bar">
+                <div class="cat-label">${CAT_ICONS[cat]||'📦'} ${cat}</div>
+                <div class="cat-track"><div class="cat-fill" style="width:${Math.round(amt/maxCat*100)}%"></div></div>
+                <div class="cat-val">${fmtARS(amt)}</div>
+              </div>`).join('')}
+          </div>`:''}
+        ${state.transactions.length>0?`
+          <div class="card">
+            <div class="card-header"><div class="card-title">Últimos movimientos</div></div>
+            ${state.transactions.slice(0,5).map(t=>renderTxItem(t,false)).join('')}
+          </div>`:''}
+        ${state.transactions.length===0?`<div class="empty-state"><div class="empty-icon">💸</div><p>Todavía no hay movimientos.<br>¡Empezá agregando el primero!</p></div>`:''}
+      </div>
+    </div>`;
+}
+
+// ─── AGREGAR ──────────────────────────────────────────────────────────────────
+let formType = 'expense';
+let formPay  = 'efectivo';
+
+function renderAgregar() {
+  const isExpense = formType === 'expense';
+  const isCredit  = formPay === 'credito' && isExpense;
+  const cats = isExpense ? CATS_EXPENSE : CATS_INCOME;
+
+  document.getElementById('content').innerHTML = `
+    <div style="max-width:700px;">
+      <div class="type-toggle">
+        <button class="${formType==='expense'?'active-expense':''}" onclick="setFormType('expense')">💸 Gasto</button>
+        <button class="${formType==='income'?'active-income':''}"  onclick="setFormType('income')">💰 Ingreso</button>
+      </div>
+      <div class="card">
+        <div class="form-grid form-grid-4">
+          <div class="form-group span2">
+            <label>Descripción</label>
+            <input type="text" id="f-desc" placeholder="Ej: Super Disco, nafta, sueldo…" autofocus>
+          </div>
+          <div class="form-group">
+            <label>Categoría</label>
+            <select id="f-cat">${cats.map(c=>`<option value="${c}">${CAT_ICONS[c]||''} ${c}</option>`).join('')}</select>
+          </div>
+          <div class="form-group">
+            <label>Persona</label>
+            <select id="f-person">
+              <option value="yo">Diego</option>
+              <option value="julieta">Julieta</option>
+              ${isExpense?'<option value="compartido">Compartido</option>':''}
+            </select>
+          </div>
+          ${isExpense?`
+          <div class="form-group span4">
+            <label>Método de pago</label>
+            <div class="pay-toggle">
+              <button class="${formPay==='efectivo'?'active':''}" onclick="setFormPay('efectivo')">💵 Efectivo</button>
+              <button class="${formPay==='debito'?'active':''}"   onclick="setFormPay('debito')">💳 Débito</button>
+              <button class="${formPay==='credito'?'active':''}"  onclick="setFormPay('credito')">🔄 Crédito</button>
+            </div>
+          </div>`:''}
+          ${isCredit?`
+          <div class="form-group">
+            <label>Monto total</label>
+            <input type="number" id="f-total" placeholder="0" min="0" oninput="updateCreditPreview()">
+          </div>
+          <div class="form-group">
+            <label>Cuotas</label>
+            <input type="number" id="f-installments" placeholder="12" min="1" value="12" oninput="updateCreditPreview()">
+          </div>
+          <div class="form-group">
+            <label>Moneda</label>
+            <select id="f-currency" onchange="updateCreditPreview()">
+              <option value="ARS">🇦🇷 Pesos (ARS)</option>
+              <option value="USD">🇺🇸 Dólares (USD)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" id="f-date" value="${today()}">
+          </div>
+          <div class="form-group span4">
+            <div class="credit-info" id="credit-preview">Ingresá monto y cuotas para ver la cuota mensual.</div>
+          </div>`:`
+          <div class="form-group">
+            <label>Monto</label>
+            <input type="number" id="f-amount" placeholder="0" min="0">
+          </div>
+          <div class="form-group">
+            <label>Moneda</label>
+            <select id="f-currency">
+              <option value="ARS">🇦🇷 Pesos (ARS)</option>
+              <option value="USD">🇺🇸 Dólares (USD)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" id="f-date" value="${today()}">
+          </div>`}
+        </div>
+        <div class="form-row" style="justify-content:flex-end;">
+          <button class="btn" onclick="renderAgregar()">Limpiar</button>
+          <button class="btn btn-primary" onclick="addTransaction()">Guardar movimiento</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function setFormType(t) { formType = t; formPay = 'efectivo'; renderAgregar(); }
+function setFormPay(p)  { formPay = p; renderAgregar(); }
+
+function updateCreditPreview() {
+  const total = parseFloat(document.getElementById('f-total')?.value)||0;
+  const inst  = parseInt(document.getElementById('f-installments')?.value)||1;
+  const cur   = document.getElementById('f-currency')?.value || 'ARS';
+  const el    = document.getElementById('credit-preview');
+  if (el && total > 0) {
+    const monthly = total / inst;
+    el.innerHTML = `Cuota mensual: <strong>${fmtCur(monthly,cur)}</strong> &nbsp;≈&nbsp; ${cur==='USD'?fmtARS(toARS(monthly,'USD')):fmtUSD(toUSD(monthly,'ARS'))} &nbsp;|&nbsp; Total: <strong>${fmtCur(total,cur)}</strong> en ${inst} cuotas`;
+  }
+}
+
+function addTransaction() {
+  const desc    = document.getElementById('f-desc')?.value?.trim();
+  const cat     = document.getElementById('f-cat')?.value;
+  const person  = document.getElementById('f-person')?.value;
+  const date    = document.getElementById('f-date')?.value || today();
+  const currency= document.getElementById('f-currency')?.value || 'ARS';
+  if (!desc) { alert('Agregá una descripción'); return; }
+
+  let amount, monthlyAmount, totalAmount, installments;
+  if (formType === 'expense' && formPay === 'credito') {
+    totalAmount  = parseFloat(document.getElementById('f-total')?.value);
+    installments = parseInt(document.getElementById('f-installments')?.value);
+    if (!totalAmount || totalAmount <= 0) { alert('Ingresá el monto total'); return; }
+    if (!installments || installments < 1) { alert('Ingresá la cantidad de cuotas'); return; }
+    monthlyAmount = totalAmount / installments;
+    amount = monthlyAmount;
+  } else {
+    amount = parseFloat(document.getElementById('f-amount')?.value);
+    if (!amount || amount <= 0) { alert('Ingresá un monto válido'); return; }
+    monthlyAmount = amount; totalAmount = amount; installments = 1;
+  }
+
+  state.transactions.unshift({
+    id: Date.now(), date, type: formType, person, category: cat,
+    description: desc, currency, amount,
+    monthlyAmount, totalAmount, installments,
+    paymentMethod: formType === 'expense' ? formPay : 'n/a',
+    addedBy: currentUser?.user || 'desconocido',
+  });
+  saveData();
+  renderAgregar();
+  toast('✓ Movimiento guardado');
+  document.getElementById('f-desc')?.focus();
+}
+
+// ─── HISTORIAL ────────────────────────────────────────────────────────────────
+let filtPerson = 'todos', filtType = 'todos', filtCat = 'todas', filtCur = 'todas';
+
+function renderHistorial() {
+  let filtered = state.transactions.filter(t =>
+    (filtPerson === 'todos' || t.person === filtPerson) &&
+    (filtType   === 'todos' || t.type   === filtType)   &&
+    (filtCat    === 'todas' || t.category === filtCat)  &&
+    (filtCur    === 'todas' || t.currency  === filtCur)
+  );
+  const allCats = [...new Set(state.transactions.map(t=>t.category))].sort();
+  document.getElementById('content').innerHTML = `
+    <div class="filters">
+      <select onchange="filtPerson=this.value;renderHistorial()">
+        <option value="todos">Todas las personas</option>
+        <option value="yo"         ${filtPerson==='yo'?'selected':''}>Diego</option>
+        <option value="julieta"    ${filtPerson==='julieta'?'selected':''}>Julieta</option>
+        <option value="compartido" ${filtPerson==='compartido'?'selected':''}>Compartido</option>
+      </select>
+      <select onchange="filtType=this.value;renderHistorial()">
+        <option value="todos">Ingresos y gastos</option>
+        <option value="income"  ${filtType==='income'?'selected':''}>Solo ingresos</option>
+        <option value="expense" ${filtType==='expense'?'selected':''}>Solo gastos</option>
+      </select>
+      <select onchange="filtCat=this.value;renderHistorial()">
+        <option value="todas">Todas las categorías</option>
+        ${allCats.map(c=>`<option value="${c}" ${filtCat===c?'selected':''}>${CAT_ICONS[c]||''} ${c}</option>`).join('')}
+      </select>
+      <select onchange="filtCur=this.value;renderHistorial()">
+        <option value="todas">ARS + USD</option>
+        <option value="ARS" ${filtCur==='ARS'?'selected':''}>🇦🇷 Solo ARS</option>
+        <option value="USD" ${filtCur==='USD'?'selected':''}>🇺🇸 Solo USD</option>
+      </select>
+    </div>
+    ${filtered.length===0
+      ? `<div class="empty-state"><div class="empty-icon">🔍</div><p>No hay movimientos con esos filtros.</p></div>`
+      : `<div class="card">${filtered.map(t=>renderTxItem(t,true)).join('')}</div>`}`;
+}
+
+function renderTxItem(t, showDelete) {
+  const isInc = t.type === 'income';
+  const personBadge = t.person==='yo'?'badge-yo':t.person==='julieta'?'badge-juli':'badge-comp';
+  const personLabel = t.person==='yo'?'Diego':t.person==='julieta'?'Julieta':'Compartido';
+  const dateStr = new Date(t.date+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'});
+  const mainAmt = isInc ? t.amount : t.monthlyAmount;
+  const equiv = t.currency==='USD' ? `≈ ${fmtARS(toARS(mainAmt,'USD'))}` : `≈ ${fmtUSD(toUSD(mainAmt,'ARS'))}`;
+  const payTag    = t.paymentMethod && t.paymentMethod!=='n/a' ? `<span class="tag tag-${t.paymentMethod}">${t.paymentMethod}</span>` : '';
+  const creditTag = t.paymentMethod==='credito' ? `<span class="badge badge-credit">${t.installments} cuotas</span>` : '';
+  return `
+    <div class="tx-item">
+      <div class="tx-avatar ${isInc?'income':'expense'}">${CAT_ICONS[t.category]||'📦'}</div>
+      <div class="tx-details">
+        <div class="tx-desc">${t.description}</div>
+        <div class="tx-meta"><span class="badge ${personBadge}">${personLabel}</span>${t.category} · ${dateStr} ${payTag} ${creditTag}</div>
+      </div>
+      <div class="tx-right">
+        <div class="tx-amount ${isInc?'income':'expense'}">${isInc?'+':'-'}${fmtCur(mainAmt,t.currency)} <span class="badge ${t.currency==='USD'?'badge-usd':'badge-ars'}">${t.currency}</span></div>
+        <div class="tx-amount-2">${equiv}</div>
+      </div>
+      ${showDelete?`<button class="tx-delete" onclick="deleteTx(${t.id})">✕</button>`:''}
+    </div>`;
+}
+
+function deleteTx(id) {
+  if (!confirm('¿Eliminar este movimiento?')) return;
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  saveData(); renderHistorial(); toast('Movimiento eliminado');
+}
+
+// ─── CAJAS ────────────────────────────────────────────────────────────────────
+let selectedCajaId = null;
+
+function renderCajas() {
+  document.getElementById('content').innerHTML = `
+    <div style="max-width:900px;">
+      <div class="cajas-grid" id="cajas-grid"></div>
+      <div id="caja-mov-panel"></div>
+      <div class="card" style="max-width:500px;">
+        <div class="card-header"><div class="card-title">Nueva caja</div></div>
+        <div class="form-grid form-grid-3">
+          <div class="form-group span2">
+            <label>Nombre</label>
+            <input type="text" id="caja-name" placeholder="Ej: Ahorro emergencia, Viaje…">
+          </div>
+          <div class="form-group">
+            <label>Moneda</label>
+            <select id="caja-currency">
+              <option value="ARS">🇦🇷 Pesos</option>
+              <option value="USD">🇺🇸 Dólares</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row"><button class="btn btn-primary btn-sm" onclick="addCaja()">Crear caja</button></div>
+      </div>
+    </div>`;
+  renderCajasGrid();
+  if (selectedCajaId) renderCajaMov();
+}
+
+function renderCajasGrid() {
+  const grid = document.getElementById('cajas-grid');
+  if (!grid) return;
+  grid.innerHTML = state.cajas.map(c => `
+    <div class="caja-card ${selectedCajaId===c.id?'selected':''}" onclick="selectCaja(${c.id})">
+      <div class="caja-delete"><button class="btn-icon" style="width:24px;height:24px;font-size:12px;" onclick="event.stopPropagation();deleteCaja(${c.id})">✕</button></div>
+      <div class="caja-name">${c.name}</div>
+      <div class="caja-balance ${c.currency.toLowerCase()}">${fmtCur(c.balance,c.currency)}</div>
+      <div class="caja-equiv">${c.currency==='USD'?fmtARS(toARS(c.balance,'USD')):fmtUSD(toUSD(c.balance,'ARS'))}</div>
+      <div style="margin-top:10px;"><span class="badge ${c.currency==='USD'?'badge-usd':'badge-ars'}">${c.currency}</span></div>
+    </div>`).join('') +
+    `<div class="caja-add-btn" onclick="document.getElementById('caja-name').focus()"><div class="plus">+</div><div style="font-size:12px;">Nueva caja</div></div>`;
+}
+
+function renderCajaMov() {
+  const caja = state.cajas.find(c => c.id === selectedCajaId);
+  const panel = document.getElementById('caja-mov-panel');
+  if (!caja || !panel) return;
+  const movs = caja.movimientos || [];
+  panel.innerHTML = `
+    <div class="card" style="max-width:500px;margin-bottom:16px;">
+      <div class="card-header">
+        <div><div class="card-title">${caja.name}</div><div class="card-sub">Saldo: <strong style="color:${caja.currency==='USD'?'var(--green)':'var(--amber)'}">${fmtCur(caja.balance,caja.currency)}</strong></div></div>
+        <button class="btn btn-sm" onclick="selectedCajaId=null;renderCajas()">Cerrar</button>
+      </div>
+      <div class="form-grid form-grid-3" style="margin-bottom:12px;">
+        <div class="form-group span2"><label>Monto (${caja.currency})</label><input type="number" id="mov-amount" placeholder="0" min="0"></div>
+        <div class="form-group"><label>Descripción</label><input type="text" id="mov-desc" placeholder="Opcional"></div>
+      </div>
+      <div class="inline-flex">
+        <button class="btn btn-primary btn-sm" onclick="movCaja(${caja.id},'depositar')">+ Depositar</button>
+        <button class="btn btn-sm btn-danger"  onclick="movCaja(${caja.id},'retirar')">− Retirar</button>
+      </div>
+      ${movs.length>0?`
+        <div class="divider"></div>
+        <div style="max-height:180px;overflow-y:auto;">
+          ${[...movs].reverse().map(m=>`
+            <div class="tx-item" style="padding:7px 0;">
+              <div class="tx-avatar ${m.tipo==='depositar'?'income':'expense'}" style="width:30px;height:30px;font-size:13px;">${m.tipo==='depositar'?'↓':'↑'}</div>
+              <div class="tx-details"><div class="tx-desc" style="font-size:12px;">${m.desc||m.tipo}</div><div class="tx-meta">${new Date(m.date+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</div></div>
+              <div class="tx-amount ${m.tipo==='depositar'?'income':'expense'}" style="font-size:13px;">${m.tipo==='depositar'?'+':'−'}${fmtCur(m.amount,caja.currency)}</div>
+            </div>`).join('')}
+        </div>`:`<div style="color:var(--text3);font-size:12px;text-align:center;padding:1rem 0">Sin movimientos aún</div>`}
+    </div>`;
+}
+
+function selectCaja(id) { selectedCajaId = selectedCajaId===id ? null : id; renderCajas(); }
+
+function addCaja() {
+  const name = document.getElementById('caja-name')?.value?.trim();
+  const cur  = document.getElementById('caja-currency')?.value || 'ARS';
+  if (!name) { alert('Ponele un nombre a la caja'); return; }
+  state.cajas.push({ id: Date.now(), name, currency: cur, balance: 0, movimientos: [] });
+  saveData(); renderCajas(); toast('Caja creada: ' + name);
+}
+
+function deleteCaja(id) {
+  const c = state.cajas.find(c=>c.id===id);
+  if (!confirm(`¿Eliminar la caja "${c?.name}"?`)) return;
+  state.cajas = state.cajas.filter(c=>c.id!==id);
+  if (selectedCajaId===id) selectedCajaId = null;
+  saveData(); renderCajas(); toast('Caja eliminada');
+}
+
+function movCaja(id, tipo) {
+  const amount = parseFloat(document.getElementById('mov-amount')?.value);
+  const desc   = document.getElementById('mov-desc')?.value?.trim() || tipo;
+  if (!amount || amount <= 0) { alert('Ingresá un monto válido'); return; }
+  const caja = state.cajas.find(c=>c.id===id);
+  if (!caja) return;
+  if (tipo==='retirar' && amount > caja.balance && !confirm('El monto es mayor al saldo. ¿Continuar igualmente?')) return;
+  caja.balance += tipo==='depositar' ? amount : -amount;
+  (caja.movimientos = caja.movimientos||[]).push({ id: Date.now(), tipo, amount, desc, date: today() });
+  saveData(); renderCajas(); toast(`${tipo==='depositar'?'Depósito':'Retiro'} registrado`);
+}
+
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+function renderConfig() {
+  document.getElementById('content').innerHTML = `
+    <div style="max-width:500px;">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Tipo de cambio</div></div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:16px;">Valor usado para convertir entre pesos y dólares.</p>
+        <div class="form-group" style="max-width:260px;"><label>1 USD = ? ARS</label><input type="number" id="cfg-rate" value="${state.config.usdRate}" min="1" step="1"></div>
+        <div class="form-row"><button class="btn btn-primary" onclick="saveConfig()">Guardar tipo de cambio</button></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Backup de datos</div></div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:14px;">Los datos se guardan en el servidor. Podés hacer backup adicional.</p>
+        <div class="inline-flex" style="flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-sm" onclick="exportData()">📥 Exportar JSON</button>
+          <button class="btn btn-sm" onclick="importData()">📤 Importar JSON</button>
+          <button class="btn btn-sm btn-danger" onclick="clearAll()">🗑️ Borrar todo</button>
+        </div>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="handleImport(this)">
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Estadísticas</div></div>
+        <div class="person-sum-row"><span class="key">Movimientos</span><span class="val">${state.transactions.length}</span></div>
+        <div class="person-sum-row"><span class="key">Cajas de ahorro</span><span class="val">${state.cajas.length}</span></div>
+        <div class="person-sum-row"><span class="key">Tipo de cambio</span><span class="val" style="color:var(--amber)">$${state.config.usdRate.toLocaleString('es-AR')} / USD</span></div>
+        <div class="person-sum-row"><span class="key">Sesión actual</span><span class="val">${currentUser?.display || '—'}</span></div>
+      </div>
+    </div>`;
+}
+
+function saveConfig() {
+  const rate = parseFloat(document.getElementById('cfg-rate')?.value);
+  if (!rate || rate <= 0) { alert('Tipo de cambio inválido'); return; }
+  state.config.usdRate = rate;
+  saveData();
+  document.getElementById('sidebar-rate').textContent = '$' + rate.toLocaleString('es-AR');
+  toast('Tipo de cambio actualizado');
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'finanzas_backup.json';
+  a.click();
+}
+
+function importData() { document.getElementById('import-file')?.click(); }
+
+function handleImport(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = async e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.transactions || !data.cajas) { alert('Archivo inválido'); return; }
+      if (!confirm('Esto reemplazará todos los datos actuales. ¿Continuar?')) return;
+      state = data;
+      await apiFetch('/api/data', { method: 'POST', body: state });
+      goTo('resumen'); toast('Datos importados correctamente');
+    } catch(e) { alert('Error al leer el archivo'); }
+  };
+  r.readAsText(file);
+}
+
+function clearAll() {
+  if (!confirm('¿Borrar TODOS los datos?')) return;
+  if (!confirm('Segunda confirmación: ¿estás seguro?')) return;
+  state = { transactions: [], cajas: [], config: { usdRate: state.config.usdRate } };
+  saveData(); goTo('resumen'); toast('Todos los datos eliminados');
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────────
+(async function init() {
+  try {
+    const me = await apiFetch('/api/me');
+    if (me.user) {
+      currentUser = me;
+      await loadData();
+      document.getElementById('loading-screen').style.display = 'none';
+      showApp();
+    } else {
+      document.getElementById('loading-screen').style.display = 'none';
+      document.getElementById('login-screen').style.display   = 'flex';
+    }
+  } catch(e) {
+    document.getElementById('loading-screen').style.display = 'none';
+    document.getElementById('login-screen').style.display   = 'flex';
+  }
+})();
+</script>
+</body>
+</html>
